@@ -22,6 +22,7 @@ CREATE TABLE carousels (
     user_id UUID NOT NULL,
     title VARCHAR(255) NOT NULL,
     brand_handle VARCHAR(255),
+    brand_config TEXT,
     created_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP WITH TIME ZONE DEFAULT CURRENT_TIMESTAMP,
     CONSTRAINT fk_carousel_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
@@ -38,8 +39,7 @@ CREATE TABLE slides (
     slide_type VARCHAR(50) NOT NULL CHECK (slide_type IN ('INTRO', 'CONTENT', 'OUTRO')),
     background_color VARCHAR(50) DEFAULT '#ffffff',
     text_color VARCHAR(50) DEFAULT '#000000',
-    CONSTRAINT fk_slide_carousel FOREIGN KEY (carousel_id) REFERENCES carousels(id) ON DELETE CASCADE,
-    CONSTRAINT uq_carousel_slide_order UNIQUE (carousel_id, slide_order)
+    CONSTRAINT fk_slide_carousel FOREIGN KEY (carousel_id) REFERENCES carousels(id) ON DELETE CASCADE
 );
 
 -- 4. EXPORT LOGS TABLE

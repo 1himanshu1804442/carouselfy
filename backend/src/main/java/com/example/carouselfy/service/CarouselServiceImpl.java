@@ -14,6 +14,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,6 +31,7 @@ public class CarouselServiceImpl implements CarouselService {
 
     private final CarouselRepository carouselRepository;
     private final UserRepository userRepository;
+    private final ObjectMapper objectMapper;
 
     @Override
     @Transactional
@@ -46,6 +48,14 @@ public class CarouselServiceImpl implements CarouselService {
                 .title(request.getTitle())
                 .brandHandle(request.getBrandHandle())
                 .build();
+
+        try {
+            if (request.getBrandConfig() != null) {
+                carousel.setBrandConfig(objectMapper.writeValueAsString(request.getBrandConfig()));
+            }
+        } catch (Exception e) {
+            log.warn("Failed to serialize brandConfig", e);
+        }
 
         List<Slide> slides = new ArrayList<>();
         if (request.getSlides() != null) {
@@ -86,6 +96,13 @@ public class CarouselServiceImpl implements CarouselService {
 
         carousel.setTitle(request.getTitle());
         carousel.setBrandHandle(request.getBrandHandle());
+        try {
+            if (request.getBrandConfig() != null) {
+                carousel.setBrandConfig(objectMapper.writeValueAsString(request.getBrandConfig()));
+            }
+        } catch (Exception e) {
+            log.warn("Failed to serialize brandConfig", e);
+        }
 
         // Remove existing slides and save new slide set
         carousel.getSlides().clear();
@@ -139,11 +156,21 @@ public class CarouselServiceImpl implements CarouselService {
     }
 
     private CarouselResponseDto mapToResponseDto(Carousel carousel) {
+        Object brandConfigObj = null;
+        try {
+            if (carousel.getBrandConfig() != null) {
+                brandConfigObj = objectMapper.readValue(carousel.getBrandConfig(), Object.class);
+            }
+        } catch (Exception e) {
+            log.warn("Failed to parse brandConfig", e);
+        }
+
         return CarouselResponseDto.builder()
                 .id(carousel.getId())
                 .userId(carousel.getUser().getId())
                 .title(carousel.getTitle())
                 .brandHandle(carousel.getBrandHandle())
+                .brandConfig(brandConfigObj)
                 .slides(carousel.getSlides().stream()
                         .map(slide -> SlideDto.builder()
                                 .id(slide.getId())

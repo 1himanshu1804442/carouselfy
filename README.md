@@ -22,10 +22,13 @@ Featuring a premium dark-mode glassmorphism UI, a real-time slide editor, and a 
 ## ✨ Key Features
 
 - **🎨 Premium Glassmorphism UI:** A sleek, modern interface built with vanilla CSS variables, dynamic gradients, and zero scroll-bounce rendering.
+- **🎨 Design Presets & Brand Identity:** One-click presets (Apple, Stripe, Notion, Netflix, OpenAI) to instantly restyle colors and typography.
+- **📄 Content Templates:** Jumpstart your posts with 9 distinct blueprints (Startup Launch, Case Study, Hiring, Educational, and more).
+- **☁️ Cloud Autosave:** Type with confidence. React debouncing combined with a PostgreSQL backend ensures you never lose your work.
+- **📱 True Mobile Preview:** Instantly preview how your typography wraps on smaller screens using a dynamic, CSS-driven mobile viewport frame.
 - **🤖 Zero-Cost ChatGPT Auto-Import:** Copy our engineered prompt, paste it into ChatGPT, and paste the resulting JSON array back into Carouselfy to instantly auto-generate all your slides—no expensive AI API keys required.
-- **👁️ Live Slide Preview:** Instantly see exactly how your slides will render on social media in real-time as you tweak colors, text, and structure.
-- **📄 High-Quality PDF Export:** Powered by a robust Java Spring Boot backend using OpenPDF to construct pixel-perfect documents.
-- **🧪 Enterprise-Grade Reliability:** Covered by an automated suite of 28 end-to-end Python tests guaranteeing a bulletproof API.
+- **📄 High-Quality PDF Export:** Powered by a robust Java Spring Boot backend using OpenPDF to construct pixel-perfect documents ready for LinkedIn.
+- **🧪 Enterprise-Grade Reliability:** Covered by an automated suite of end-to-end Python tests guaranteeing a bulletproof API.
 
 ## 🛠️ Tech Stack
 

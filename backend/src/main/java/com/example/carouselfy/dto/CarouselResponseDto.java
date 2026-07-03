@@ -19,5 +19,7 @@ public class CarouselResponseDto {
     private UUID userId;
     private String title;
     private String brandHandle;
+
+    private Object brandConfig;
     private List<SlideDto> slides;
 }

@@ -26,5 +26,7 @@ public class CarouselRequestDto {
 
     private String brandHandle;
 
+    private Object brandConfig;
+
     private List<SlideDto> slides;
 }

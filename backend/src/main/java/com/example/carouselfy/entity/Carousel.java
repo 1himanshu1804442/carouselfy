@@ -30,6 +30,9 @@ public class Carousel {
     @Column(name = "brand_handle")
     private String brandHandle;
 
+    @Column(name = "brand_config", columnDefinition = "TEXT")
+    private String brandConfig;
+
     @OneToMany(mappedBy = "carousel", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("slideOrder ASC")
     @Builder.Default
