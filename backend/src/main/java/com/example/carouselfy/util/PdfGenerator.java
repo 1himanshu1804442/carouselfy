@@ -50,9 +50,27 @@ public class PdfGenerator {
                 // Setup fonts with slide text color
                 Color textColor = parseColor(slide.getTextColor(), Color.BLACK);
 
-                Font titleFont = FontFactory.getFont(FontFactory.HELVETICA_BOLD, 24f, Font.NORMAL, textColor);
-                Font contentFont = FontFactory.getFont(FontFactory.HELVETICA, 16f, Font.NORMAL, textColor);
-                Font brandFont = FontFactory.getFont(FontFactory.HELVETICA_OBLIQUE, 12f, Font.NORMAL, textColor);
+                // Parse Brand Config for font family mapping
+                String fontBase = "arial"; // Default to Arial for sans-serif
+                if (carousel.getBrandConfig() != null && !carousel.getBrandConfig().isEmpty()) {
+                    if (carousel.getBrandConfig().contains("Georgia") || carousel.getBrandConfig().contains("serif")) {
+                        fontBase = "georgia";
+                    } else if (carousel.getBrandConfig().contains("Courier") || carousel.getBrandConfig().contains("monospace")) {
+                        fontBase = "cour";
+                    }
+                }
+
+                BaseFont bfNormal = getBaseFont(fontBase + ".ttf");
+                BaseFont bfBold = getBaseFont(fontBase + (fontBase.equals("cour") ? "bd.ttf" : "b.ttf"));
+                BaseFont bfItalic = getBaseFont(fontBase + "i.ttf");
+                
+                // Fallback if bold/italic not found
+                if (bfBold == null) bfBold = bfNormal;
+                if (bfItalic == null) bfItalic = bfNormal;
+
+                Font titleFont = new Font(bfBold != null ? bfBold : bfNormal, 24f, Font.NORMAL, textColor);
+                Font contentFont = new Font(bfNormal, 16f, Font.NORMAL, textColor);
+                Font brandFont = new Font(bfItalic != null ? bfItalic : bfNormal, 12f, Font.NORMAL, textColor);
 
                 // Build layout using a PdfPTable to align top, center, and bottom components
                 PdfPTable mainTable = new PdfPTable(1);
@@ -120,6 +138,21 @@ public class PdfGenerator {
             }
             log.warn("Invalid color format: '{}', using default", hex);
             return defaultColor;
+        }
+    }
+
+    private BaseFont getBaseFont(String fontFileName) {
+        try {
+            java.io.InputStream is = getClass().getResourceAsStream("/fonts/" + fontFileName);
+            if (is == null) {
+                log.warn("Font file not found in resources: {}", fontFileName);
+                return null; // fallback to default
+            }
+            byte[] bytes = is.readAllBytes();
+            return BaseFont.createFont(fontFileName, BaseFont.IDENTITY_H, BaseFont.EMBEDDED, true, bytes, null);
+        } catch (Exception e) {
+            log.warn("Failed to load font " + fontFileName, e);
+            return null;
         }
     }
 }

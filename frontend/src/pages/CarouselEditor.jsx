@@ -45,6 +45,11 @@ const CarouselEditor = () => {
   const [showImport, setShowImport] = useState(false);
   const [importJson, setImportJson] = useState('');
   const [isMobilePreview, setIsMobilePreview] = useState(false);
+  
+  const [promptTopic, setPromptTopic] = useState('');
+  const [promptAudience, setPromptAudience] = useState('');
+  const [promptTone, setPromptTone] = useState('');
+  const [promptSlidesCount, setPromptSlidesCount] = useState(5);
 
   // Initial Load from DB if ID exists
   useEffect(() => {
@@ -82,7 +87,31 @@ const CarouselEditor = () => {
       } catch (err) {
         setSaveStatusText('Error saving');
         console.error("Autosave API Error:", err?.response?.data || err.message || err);
-        setStatus({ type: 'error', message: 'Failed to save — check your connection' });
+        
+        // If the carousel was deleted in another tab, it returns 404. 
+        // We should clear the ID so the next save creates a new one!
+        if (err?.response?.status === 404) {
+          console.warn("Carousel was not found on the server. Resetting ID to create a new one.");
+          setSavedCarouselId(null);
+          savedCarouselIdRef.current = null;
+          setStatus({ type: 'warning', message: 'Project was deleted elsewhere. Re-saving as a new project...' });
+          
+          // Force a new save immediately
+          try {
+            const data = getExportData();
+            const res = await carouselService.createCarousel(data);
+            setSavedCarouselId(res.id);
+            savedCarouselIdRef.current = res.id;
+            navigate(`/editor/${res.id}`, { replace: true });
+            setSaveStatusText('All changes synced');
+            setHasUnsavedChanges(false);
+          } catch (createErr) {
+            console.error("Failed to recreate project:", createErr);
+            setStatus({ type: 'error', message: 'Failed to recreate project. Please check your connection.' });
+          }
+        } else {
+          setStatus({ type: 'error', message: 'Failed to save — check your connection' });
+        }
         setTimeout(() => setStatus({ type: '', message: '' }), 4000);
       }
     }, 1200);
@@ -273,42 +302,71 @@ const CarouselEditor = () => {
   const handleCopyPrompt = () => {
     const prompt = `Act as an expert LinkedIn copywriter.
 
-Write a compelling 5-slide LinkedIn carousel about: [INSERT TOPIC].
+Write a compelling ${promptSlidesCount || 5}-slide LinkedIn carousel about: ${promptTopic || '[YOUR TOPIC]'}.
 
-Guidelines:
-- Write for professionals on LinkedIn.
-- Use a professional but conversational tone.
-- Be authentic and engaging.
-- Avoid clichés, motivational fluff, emojis, and generic AI marketing language.
-- Keep each slide between 30–60 words.
-- Each slide should naturally lead into the next.
-- Do not repeat ideas across slides.
+Audience:
+- Professionals on LinkedIn.
+${promptAudience ? `- ${promptAudience} interested in the topic.` : '- Anyone interested in the topic.'}
+
+Writing Style:
+- Professional but conversational.
+${promptTone ? `- Tone: ${promptTone}.` : ''}
+- Authentic and engaging.
+- Clear and concise.
+- Avoid clichés, motivational fluff, emojis, hashtags, and generic AI marketing language.
+- Write naturally as if an experienced creator wrote it.
+- Each slide should feel valuable on its own while flowing into the next.
 
 Carousel Structure:
-1. Hook – Grab attention with a strong opening.
-2. The Problem – Explain the challenge or pain point.
-3. Why It Matters – Explain the impact or importance.
-4. The Solution – Present the key idea or solution.
-5. Call to Action – End with a thoughtful takeaway or question that encourages engagement.
+1. Hook
+   - Create a curiosity-driven opening that makes the reader want to continue.
+   - Maximum 8 words in the title.
+
+2. The Problem
+   - Explain the pain point clearly.
+   - Make it relatable.
+
+3. Why It Matters
+   - Explain the consequences or opportunity.
+   - Add one concrete insight.
+
+4. The Solution
+   - Present practical advice or a framework.
+   - Be actionable, not theoretical.
+
+5. Call to Action
+   - End with a thoughtful question or takeaway.
+   - Encourage discussion without sounding salesy.
+
+Formatting Rules:
+- Title:
+  - Maximum 8 words.
+  - Clear and memorable.
+- Content:
+  - Between 30 and 50 words.
+  - No bullet points.
+  - No markdown.
+  - No quotations unless necessary.
+  - Avoid repeating information across slides.
 
 Output Requirements:
 - Return ONLY a valid JSON array.
-- The array must contain exactly 5 objects.
+- The array must contain exactly ${promptSlidesCount} objects.
 - Each object must contain exactly these keys:
   - "title"
   - "content"
-- Do not include markdown, code fences, explanations, comments, or any text outside the JSON array.
-- Ensure the output is valid JSON that can be parsed directly with JSON.parse().
+- Do not include markdown, explanations, comments, code fences, or any text outside the JSON array.
+- Ensure the output is valid JSON that can be parsed directly using JSON.parse().
 
 Example:
 [
   {
-    "title": "Hook",
-    "content": "..."
+    "title": "Your Hook",
+    "content": "Your slide content."
   }
 ]`;
     navigator.clipboard.writeText(prompt);
-    setStatus({ type: 'success', message: 'ChatGPT Prompt copied to clipboard!' });
+    setStatus({ type: 'success', message: '✓ Prompt copied to clipboard!' });
     setTimeout(() => setStatus({ type: '', message: '' }), 3000);
   };
 
@@ -452,9 +510,68 @@ Example:
             
             {showImport && (
               <div style={{ marginTop: '16px', display: 'flex', flexDirection: 'column', gap: '10px' }}>
-                <button className="btn-primary" onClick={handleCopyPrompt} style={{ fontSize: '12px', justifyContent: 'center' }}>
-                  1. Copy ChatGPT Prompt
-                </button>
+                <div style={{ background: 'rgba(0,0,0,0.2)', padding: '16px', borderRadius: '12px', display: 'flex', flexDirection: 'column', gap: '12px', border: '1px solid rgba(255,255,255,0.05)' }}>
+                  <div style={{ fontSize: '14px', color: '#f8fafc', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '6px' }}>
+                    ✨ Generate with Any AI
+                  </div>
+                  
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                    <label style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Topic</label>
+                    <input 
+                      className="input-field" 
+                      style={{ fontSize: '13px', padding: '10px' }} 
+                      placeholder="e.g. Next.js App Router" 
+                      value={promptTopic} 
+                      onChange={e => setPromptTopic(e.target.value)} 
+                    />
+                  </div>
+                  
+                  <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '12px' }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                      <label style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Audience</label>
+                      <input 
+                        className="input-field" 
+                        style={{ fontSize: '13px', padding: '10px' }} 
+                        placeholder="e.g. Frontend Devs" 
+                        value={promptAudience} 
+                        onChange={e => setPromptAudience(e.target.value)} 
+                      />
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                      <label style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Tone</label>
+                      <input 
+                        className="input-field" 
+                        style={{ fontSize: '13px', padding: '10px' }} 
+                        placeholder="e.g. Educational" 
+                        value={promptTone} 
+                        onChange={e => setPromptTone(e.target.value)} 
+                      />
+                    </div>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                      <label style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>Slides</label>
+                      <input 
+                        type="number"
+                        className="input-field" 
+                        style={{ fontSize: '13px', padding: '10px' }} 
+                        placeholder="5" 
+                        value={promptSlidesCount} 
+                        onChange={e => setPromptSlidesCount(e.target.value)} 
+                        min="3" max="10"
+                      />
+                    </div>
+                  </div>
+                  
+                  <div style={{ marginTop: '4px' }}>
+                    <button className="btn-primary" onClick={handleCopyPrompt} style={{ fontSize: '14px', width: '100%', justifyContent: 'center', padding: '12px' }}>
+                      📋 Copy AI Prompt
+                    </button>
+                    <div style={{ textAlign: 'center', fontSize: '11px', color: 'var(--text-muted)', marginTop: '8px' }}>
+                      Works with ChatGPT • Gemini • Claude • Grok
+                    </div>
+                  </div>
+                </div>
+                
+                <div style={{ fontSize: '12px', color: '#f8fafc', fontWeight: 600, marginTop: '8px' }}>Paste AI Result Here:</div>
                 <textarea 
                   className="input-field" 
                   style={{ minHeight: '80px', fontSize: '12px', fontFamily: 'monospace' }}

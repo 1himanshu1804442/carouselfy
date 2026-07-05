@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Zap, Sparkles, Layers, Download } from 'lucide-react';
+import { ArrowRight, Zap, Sparkles, Layers, Download, Trash2 } from 'lucide-react';
 import carouselService from '../services/carouselService';
 
 const MOCK_USER_ID = 'c1a85b9b-8d6e-44d7-a50d-d41982b6e147'; // Mock user from PROJECT.md
@@ -13,6 +13,21 @@ const LandingPage = () => {
       .then(data => setProjects(data))
       .catch(err => console.error("Failed to load projects", err));
   }, []);
+
+  const handleDelete = async (e, projectId) => {
+    e.preventDefault(); // Prevent navigating to the editor
+    e.stopPropagation();
+    
+    if (window.confirm('Are you sure you want to delete this carousel? This action cannot be undone.')) {
+      try {
+        await carouselService.deleteCarousel(projectId);
+        setProjects(projects.filter(p => p.id !== projectId));
+      } catch (err) {
+        console.error("Failed to delete carousel", err);
+        alert("Failed to delete carousel. Please try again.");
+      }
+    }
+  };
 
   return (
     <div style={{ 
@@ -78,11 +93,11 @@ const LandingPage = () => {
             fontSize: 'clamp(40px, 6vw, 72px)', fontWeight: 800, lineHeight: 1.1, letterSpacing: '-2px', marginBottom: '24px',
             background: 'linear-gradient(to right, #ffffff, #a1a1aa)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent'
           }}>
-            Stop wasting hours <br />on LinkedIn slides.
+            Turn any idea into a <br />LinkedIn carousel in under 60 seconds.
           </h1>
           
           <p style={{ fontSize: '18px', color: '#94a3b8', maxWidth: '600px', margin: '0 auto 40px', lineHeight: 1.6 }}>
-            Design, auto-generate, and export beautiful PDF carousels in seconds. Import JSON from ChatGPT, drag-and-drop your timeline, and never lose a draft.
+            The fastest way for software engineers to create and export beautiful, professional PDFs for social media.
           </p>
 
           <Link to="/editor" style={{ 
@@ -104,12 +119,25 @@ const LandingPage = () => {
             
             {projects.length > 0 ? projects.map(proj => (
               <Link key={proj.id} to={`/editor/${proj.id}`} style={{ textDecoration: 'none', color: 'inherit' }}>
-                <div style={{ background: 'rgba(255,255,255,0.05)', borderRadius: '12px', padding: '20px', border: '1px solid rgba(255,255,255,0.1)', cursor: 'pointer', transition: 'all 0.2s' }}>
+                <div style={{ position: 'relative', background: 'rgba(255,255,255,0.05)', borderRadius: '12px', padding: '20px', border: '1px solid rgba(255,255,255,0.1)', cursor: 'pointer', transition: 'all 0.2s' }}>
                   <div style={{ width: '100%', height: '120px', background: `linear-gradient(135deg, ${proj.brandConfig?.brandColor || '#6366f1'}33, #0f172a)`, borderRadius: '8px', marginBottom: '16px', display: 'flex', alignItems: 'center', justifyContent: 'center', border: `1px solid ${proj.brandConfig?.brandColor || '#6366f1'}55` }}>
                     <span style={{ fontSize: '12px', color: '#94a3b8' }}>☁ Cloud Saved</span>
                   </div>
                   <h4 style={{ margin: '0 0 4px 0', fontSize: '16px' }}>{proj.title}</h4>
                   <p style={{ margin: 0, fontSize: '12px', color: '#94a3b8' }}>{proj.slides.length} slides • @{proj.brandHandle}</p>
+                  <button 
+                    onClick={(e) => handleDelete(e, proj.id)}
+                    style={{ 
+                      position: 'absolute', top: '10px', right: '10px', 
+                      background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', 
+                      color: '#ef4444', borderRadius: '8px', padding: '6px', 
+                      cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
+                      zIndex: 10
+                    }}
+                    title="Delete Project"
+                  >
+                    <Trash2 size={14} />
+                  </button>
                 </div>
               </Link>
             )) : (
