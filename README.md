@@ -5,6 +5,7 @@
 
   **Create stunning, professional PDF carousels for LinkedIn & Instagram in seconds.**
 
+  [![CI](https://github.com/1himanshu1804442/carouselfy/actions/workflows/ci.yml/badge.svg)](https://github.com/1himanshu1804442/carouselfy/actions/workflows/ci.yml)
   [![React](https://img.shields.io/badge/Frontend-React%20Vite-61DAFB?logo=react&logoColor=black)](https://react.dev/)
   [![Spring Boot](https://img.shields.io/badge/Backend-Spring%20Boot%203.3-6DB33F?logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
   [![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
