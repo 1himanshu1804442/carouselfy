@@ -77,7 +77,7 @@ Running the test runner with the backend server offline yields the following out
 ================================================================================
 1. COMPILATION AND SYNTAX CHECK
 ================================================================================
-Checking for syntax errors in: C:\Users\hy180\Desktop\money_maker_poc\tests
+Checking for syntax errors in: ./tests
 Compilation check passed. All files are syntactically correct.
 
 ================================================================================

@@ -5,10 +5,10 @@
 
   **Create stunning, professional PDF carousels for LinkedIn & Instagram in seconds.**
 
-  [![React](https://img.shields.io/badge/Frontend-React%20Vite-61DAFB?logo=react&logoColor=black)](#)
-  [![Spring Boot](https://img.shields.io/badge/Backend-Spring%20Boot-6DB33F?logo=springboot&logoColor=white)](#)
-  [![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL-4169E1?logo=postgresql&logoColor=white)](#)
-  [![License](https://img.shields.io/badge/License-MIT-blue.svg)](#)
+  [![React](https://img.shields.io/badge/Frontend-React%20Vite-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+  [![Spring Boot](https://img.shields.io/badge/Backend-Spring%20Boot%203.3-6DB33F?logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
+  [![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL-4169E1?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+  [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 </div>
 
 ---
@@ -46,8 +46,13 @@ Featuring a premium dark-mode glassmorphism UI, a real-time slide editor, and a 
 
 ## 💻 Quick Start
 
-### 1. Start the Database
-Ensure you have a local PostgreSQL instance running. Update the password in `backend/src/main/resources/application.properties` to match your local setup.
+### 1. Configure Environment & Start PostgreSQL
+Ensure you have a local PostgreSQL instance running, then copy [`.env.example`](.env.example) to `.env` and export your database credentials (never hardcode real passwords in `application.properties`):
+```bash
+export SPRING_DATASOURCE_URL=jdbc:postgresql://localhost:5432/postgres
+export SPRING_DATASOURCE_USERNAME=postgres
+export SPRING_DATASOURCE_PASSWORD=your_local_password
+```
 
 ### 2. Boot the Backend (Spring Boot)
 Open your terminal in the `backend` directory and run:
@@ -55,7 +60,7 @@ Open your terminal in the `backend` directory and run:
 cd backend
 mvn spring-boot:run
 ```
-The API will start on `http://localhost:8080` and auto-initialize the database schema.
+The API will start on `http://localhost:8080` and initialize the database schema. To enable the destructive `POST /api/test/reset` endpoint used by the Python E2E test suite, pass `-Dspring-boot.run.profiles=dev`.
 
 ### 3. Start the Frontend (React)
 Open a new terminal in the `frontend` directory and run:
@@ -65,6 +70,10 @@ npm install
 npm run dev
 ```
 Navigate to `http://localhost:3000` to access the editor!
+
+## 📜 License
+
+This project is licensed under the [MIT License](LICENSE).
 
 ## 🤝 Contributing
 Built using the **Firstmate Protocol** — a multi-agent orchestration workflow enforcing a test-first, rapid prototyping pipeline. Contributions, issues, and feature requests are welcome!

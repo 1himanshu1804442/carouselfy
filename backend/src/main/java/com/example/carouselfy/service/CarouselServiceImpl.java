@@ -91,7 +91,7 @@ public class CarouselServiceImpl implements CarouselService {
         // Verify that the requested user owns the carousel
         if (!carousel.getUser().getId().equals(request.getUserId())) {
             log.error("Ownership validation failed: User {} does not own carousel {}", request.getUserId(), id);
-            throw new BusinessException("You are not authorized to export this carousel."); // Wait, in update: "Verify that requested userId owns the carousel (throw BusinessException if not)"
+            throw new BusinessException("You are not authorized to update this carousel.");
         }
 
         carousel.setTitle(request.getTitle());

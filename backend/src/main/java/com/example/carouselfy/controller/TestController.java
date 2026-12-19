@@ -2,6 +2,7 @@ package com.example.carouselfy.controller;
 
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.annotation.Profile;
 import org.springframework.http.HttpStatus;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.annotation.Transactional;
@@ -9,8 +10,10 @@ import org.springframework.web.bind.annotation.*;
 
 /**
  * Controller to reset and seed the database for E2E tests.
+ * Restricted to dev/test profiles so it cannot truncate data in production deployments.
  */
 @RestController
+@Profile({"dev", "test"})
 @RequestMapping("/api/test")
 @CrossOrigin(origins = "*")
 @RequiredArgsConstructor

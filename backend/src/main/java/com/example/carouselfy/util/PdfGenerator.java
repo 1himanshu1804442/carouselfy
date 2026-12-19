@@ -61,7 +61,9 @@ public class PdfGenerator {
                 }
 
                 BaseFont bfNormal = getBaseFont(fontBase + ".ttf");
-                BaseFont bfBold = getBaseFont(fontBase + (fontBase.equals("cour") ? "bd.ttf" : "b.ttf"));
+                // Actual font filenames in resources/fonts are arialbd.ttf, courbd.ttf, and georgiab.ttf
+                String boldSuffix = fontBase.equals("georgia") ? "b.ttf" : "bd.ttf";
+                BaseFont bfBold = getBaseFont(fontBase + boldSuffix);
                 BaseFont bfItalic = getBaseFont(fontBase + "i.ttf");
                 
                 // Fallback if bold/italic not found
@@ -142,8 +144,7 @@ public class PdfGenerator {
     }
 
     private BaseFont getBaseFont(String fontFileName) {
-        try {
-            java.io.InputStream is = getClass().getResourceAsStream("/fonts/" + fontFileName);
+        try (java.io.InputStream is = getClass().getResourceAsStream("/fonts/" + fontFileName)) {
             if (is == null) {
                 log.warn("Font file not found in resources: {}", fontFileName);
                 return null; // fallback to default

@@ -72,7 +72,7 @@ Carouselfy is a trending micro-SaaS concept targeting content creators. It allow
 The workspace directories will be organized as follows:
 
 ```
-C:\Users\hy180\Desktop\money_maker_poc\
+carouselfy/
 ├── backend/
 │   ├── src/main/java/com/example/carouselfy/
 │   │   ├── entity/           # User, Carousel, Slide, ExportLog

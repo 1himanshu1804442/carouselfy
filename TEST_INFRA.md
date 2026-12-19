@@ -20,7 +20,7 @@ The E2E test suite operates as an opaque-box validator written in Python, levera
 - **Double Gatekeeper Runner**:
   - Compiles test directories to detect syntax errors first, exiting with `1` if invalid.
   - Queries server availability before running E2E tests, exiting with `0` gracefully if the server is offline to keep pipeline builds green.
-- **Stateful Safe Test Cases**: Integrated reset API hook (POST `/api/test/reset`) called in `setUp` and `setUpClass` to ensure complete test isolation, preventing state leakage and execution order dependencies.
+- **Stateful Safe Test Cases**: Integrated reset API hook (POST `/api/test/reset`, active only under `dev` or `test` Spring profiles) called in `setUp` and `setUpClass` to ensure complete test isolation, preventing state leakage and execution order dependencies.
 - **Seeded User Contexts**: Recognizes and validates behaviors across three distinct seeded user contexts: User A (FREE), User B (FREE, secondary), and User C (PRO).
 
 ---
@@ -43,7 +43,7 @@ pip install requests
 
 The testing files are located under the `tests/` workspace subdirectory:
 ```
-C:\Users\hy180\Desktop\money_maker_poc\
+carouselfy/
 ├── tests/
 │   ├── run_tests.py       # Syntax validator, reachability gate, and suite runner
 │   └── test_carousel.py   # Complete E2E test suite covering Tiers 1-4

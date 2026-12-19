@@ -1,3 +1,37 @@
-node_modules/
-target/
+# Operating System
+.DS_Store
+Thumbs.db
+
+# Environment files
 .env
+.env.local
+frontend/.env
+frontend/.env.local
+
+# Node / Frontend build artifacts
+node_modules/
+frontend/node_modules/
+frontend/dist/
+npm-debug.log*
+yarn-error.log*
+
+# Java / Maven build artifacts
+target/
+backend/target/
+*.class
+*.log
+
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+venv/
+.venv/
+
+# IDE & Editor files
+.vscode/
+.idea/
+*.iml
+
+# Internal orchestration artifacts
+.agents/
