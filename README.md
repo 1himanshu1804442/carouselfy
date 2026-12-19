@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="C:/Users/hy180/.gemini/antigravity-cli/brain/9d295eb6-91ed-449d-acfe-9d45b1a06b7f/carouselfy_mockup_1783059007068.jpg" alt="Carouselfy UI Preview" width="100%" />
+  <img src="assets/carouselfy-mockup.jpg" alt="Carouselfy UI Preview" width="100%" />
 
   # ✨ Carouselfy
 
